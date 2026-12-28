@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scratch-Off Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --fg:#14201f; --muted:#556664; --line:#d9e0e1;
+  --accent:#0b6e5c; --accent-soft:#d8efe9; --good:#0b7a43; --warn:#a15c00; --bad:#a82f2f;
+  --track:#e4eaeb; --marker:#14201f; --hover:#f7faf9;
+  --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1514; --surface:#162120; --fg:#e6eeed; --muted:#9bacaa; --line:#273837;
+  --accent:#4fd1b3; --accent-soft:#17382f; --good:#5fd08f; --warn:#e8a64a; --bad:#f08080;
+  --track:#233332; --marker:#e6eeed; --hover:#1a2827; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1514; --surface:#162120; --fg:#e6eeed; --muted:#9bacaa; --line:#273837;
+  --accent:#4fd1b3; --accent-soft:#17382f; --good:#5fd08f; --warn:#e8a64a; --bad:#f08080;
+  --track:#233332; --marker:#e6eeed; --hover:#1a2827; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px}
+.wrap{max-width:980px;margin-inline:auto;padding-block:20px 56px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.08}
+h2{font-size:19px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:8px}
+.lede{margin:0;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+a{color:var(--accent)}
+.bar-wrap{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.row1{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:0}
+input,select{font:inherit;font-size:15px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-width:0}
+#q{width:min(260px,100%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:500;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.head,summary.g{display:grid;grid-template-columns:minmax(0,2.3fr) repeat(3,minmax(0,1fr));gap:6px 16px;align-items:center;padding:12px 14px}
+.head{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-block:9px}
+details.gd{border-top:1px solid var(--line)}
+summary.g{cursor:pointer;list-style:none}
+summary.g::-webkit-details-marker{display:none}
+summary.g:hover,details[open] summary.g{background:var(--hover)}
+.nm{display:flex;flex-direction:column;min-width:0}
+.nm b{font-family:var(--display);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.nm span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.px{font-family:var(--mono);font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:1px 6px;margin-right:6px}
+.m{display:flex;flex-direction:column;min-width:0}
+.m .v{font-family:var(--display);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.2}
+.m .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.m .l{display:none;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+.detail{padding:6px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);padding-bottom:6px}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;background:var(--accent);margin-right:6px}
+.legend i.mk{width:2px;height:14px;background:var(--marker);border-radius:0;vertical-align:-3px}
+.t{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding-block:5px}
+.t .p{font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.t .bar{position:relative;height:10px;background:var(--track);border-radius:2px}
+.t .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:2px}
+.t .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--marker)}
+.t .c{font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t .x{grid-column:2 / 4;font-size:12px;color:var(--muted)}
+.empty{padding:28px 14px;color:var(--muted)}
+.err{border:1px solid var(--bad);color:var(--bad);border-radius:6px;padding:14px;background:var(--surface)}
+.dead{display:flex;flex-direction:column;gap:8px}
+.dead ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.dead li{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:14px}
+.dead li span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.notes{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.notes p{margin:0}
+@media (max-width:640px){
+  .head{display:none}
+  summary.g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nm{grid-column:1 / 4}
+  .m .l{display:block}
+  .t{grid-template-columns:62px minmax(0,1fr)}
+  .t .c{grid-column:2;text-align:left}
+  .t .x{grid-column:1 / 3}
+}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Michigan Lottery &middot; instant games</div>
+    <h1>Scratch-Off Tracker</h1>
+    <p class="lede">Every on-sale Michigan scratch-off, with how many tickets and how much prize money is left. Search by the 4-digit game number printed on the back of your ticket.</p>
+    <div class="meta"><span id="m-count"></span><span id="m-updated">Loading prize counts&hellip;</span></div>
+  </header>
+  <div id="err" class="err" hidden></div>
+  <div class="bar-wrap">
+    <div class="row1">
+      <label class="f" for="q">Name or game number<input id="q" type="search" placeholder="Pocket Change or 0741" autocomplete="off"></label>
+      <label class="f" for="sort">Sort by
+        <select id="sort">
+          <option value="value">Most prize value left</option>
+          <option value="delta">Best vs. launch</option>
+          <option value="top">Most top prizes left</option>
+          <option value="tickets">Most tickets left</option>
+          <option value="price">Ticket price, low to high</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Ticket price"></div>
+    <div class="count" id="shown"></div>
+  </div>
+  <div class="list" id="list" aria-live="polite"></div>
+  <section class="dead">
+    <h2>Top prizes all claimed</h2>
+    <p class="lede">These games are still listed as on sale, but every top prize is gone.</p>
+    <ul id="dead"></ul>
+  </section>
+  <section class="notes">
+    <p><b>How to read the numbers.</b> <i>Value left</i> is the cash still unclaimed divided by the estimated tickets still unsold, shown as cents back per $1 spent. <i>vs. launch</i> compares that with the same figure when the game started. Above zero means the game has more prize money per ticket left than it did at launch.</p>
+    <p>Prizes count as gone only when someone claims them, so some prizes shown as left are on tickets already sold. That makes value left a high estimate, and more so for older games. The unsold ticket count is also an estimate, since the lottery does not publish sales by game. Higher-priced games pay back more by design, so compare games at the same price.</p>
+    <p>Odds do not change from ticket to ticket. Whatever you buy has the same chance as the one next to it. Play only what you can afford to lose. Problem gambling help: 1-800-GAMBLER.</p>
+    <p>Data comes from the <a href="https://www.michiganlottery.com/resources/instant-games-prizes-remaining" target="_blank" rel="noopener">Michigan Lottery prizes remaining page</a> and <a href="https://scratchodds.com/michigan" target="_blank" rel="noopener">ScratchOdds</a>, and refreshes once a day.</p>
+  </section>
+</div>
+<script>
+var GAMES=[],DEAD=[];
+function usd(x){return "$"+Math.round(x).toLocaleString("en-US")}
+function n(x){return Number(x).toLocaleString("en-US")}
+function pct(x,d){return (x*100).toFixed(d==null?0:d)+"%"}
+function cents(x){return Math.round(x*100)+"\u00a2"}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function $(id){return document.getElementById(id)}
+var state={price:0,sort:"value",q:""};
+var prices=[0];
+function prep(){
+  GAMES.forEach(function(g){
+    var sm=0,rm=0;
+    g.tiers.forEach(function(t){sm+=t[0]*t[2];rm+=t[0]*t[1]});
+    g.tl=g.total?g.left/g.total:0;
+    g.launch=sm/g.total/g.price;
+    g.now=g.left?rm/g.left/g.price:0;
+    g.delta=g.now-g.launch;
+    g.top=g.tiers[0]||[0,0,0];
+    g.hay=(g.name+" "+g.n+" "+parseInt(g.n,10)).toLowerCase();
+  });
+  prices=[0].concat(Array.from(new Set(GAMES.map(function(g){return g.price}))).sort(function(a,b){return a-b}));
+}
+function drawChips(){
+  $("chips").innerHTML=prices.map(function(p){
+    return '<button type="button" class="chip" data-p="'+p+'" aria-pressed="'+(state.price===p)+'">'+(p?"$"+p:"All prices")+'</button>';
+  }).join("");
+}
+$("chips").addEventListener("click",function(e){
+  var b=e.target.closest(".chip");if(!b)return;
+  state.price=+b.getAttribute("data-p");drawChips();render();
+});
+$("q").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();render()});
+$("sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
+function detail(g){
+  var out='<div class="detail"><div class="legend"><span><i></i>Share of this prize still unclaimed</span><span><i class="mk"></i>Share of all tickets still unsold ('+pct(g.tl)+')</span></div>';
+  g.tiers.forEach(function(t){
+    var sh=t[2]?t[1]/t[2]:0;
+    out+='<div class="t"><div class="p">'+usd(t[0])+'</div>'+
+      '<div class="bar" role="img" aria-label="'+pct(sh)+' of '+usd(t[0])+' prizes unclaimed"><div class="fill" style="width:'+Math.min(100,sh*100).toFixed(1)+'%"></div><div class="mk" style="left:calc('+Math.min(100,g.tl*100).toFixed(1)+'% - 1px)"></div></div>'+
+      '<div class="c">'+n(t[1])+' / '+n(t[2])+'</div>'+
+      '<div class="x">'+pct(sh,1)+' unclaimed &middot; '+usd(t[0]*t[1])+' still out there</div></div>';
+  });
+  return out+'</div>';
+}
+function row(g){
+  var d=g.delta, dc=d>0.005?"up":(d<-0.005?"down":"flat");
+  var ds=(d>0.005?"+":(d<-0.005?"\u2212":""))+cents(Math.abs(d))+" vs. launch";
+  return '<details class="gd"><summary class="g">'+
+    '<div class="nm"><b>'+esc(g.name)+'</b><span><span class="px">$'+g.price+'</span>Game '+g.n+'</span></div>'+
+    '<div class="m"><span class="l">Value left</span><span class="v">'+cents(g.now)+'</span><span class="s '+dc+'">'+ds+'</span></div>'+
+    '<div class="m"><span class="l">Top prize</span><span class="v">'+g.top[1]+' of '+g.top[2]+'</span><span class="s">'+usd(g.top[0])+' left</span></div>'+
+    '<div class="m"><span class="l">Tickets left</span><span class="v">'+pct(g.tl)+'</span><span class="s">'+n(g.left)+' est.</span></div>'+
+    '</summary>'+detail(g)+'</details>';
+}
+function render(){
+  var list=GAMES.filter(function(g){return (!state.price||g.price===state.price)&&(!state.q||g.hay.indexOf(state.q)>-1)});
+  var s=state.sort;
+  list.sort(function(a,b){
+    if(s==="value")return (b.now-a.now)||(a.price-b.price);
+    if(s==="delta")return b.delta-a.delta;
+    if(s==="top")return (b.top[1]-a.top[1])||(b.top[0]-a.top[0]);
+    if(s==="tickets")return b.tl-a.tl;
+    return (a.price-b.price)||(b.now-a.now);
+  });
+  $("shown").textContent="Showing "+list.length+" of "+GAMES.length+" games";
+  $("list").innerHTML=list.length
+    ?'<div class="head"><span>Game</span><span>Value left</span><span>Top prize left</span><span>Tickets left</span></div>'+list.map(row).join("")
+    :'<div class="empty">No game matches that. Check the 4-digit number on the back of the ticket, or clear the price filter.</div>';
+}
+fetch("data.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(d){
+  GAMES=d.games;DEAD=d.dead||[];prep();
+  var when=new Date(d.updated);
+  $("m-updated").textContent="Prize counts updated "+when.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  $("m-count").textContent=(GAMES.length+DEAD.length)+" games on sale";
+  $("dead").innerHTML=DEAD.map(function(x){return '<li>'+esc(x[0])+' <span>$'+x[2]+' &middot; '+x[1]+'</span></li>'}).join("");
+  drawChips();render();
+}).catch(function(e){
+  $("m-updated").textContent="Prize counts unavailable";
+  var b=$("err");b.hidden=false;b.textContent="Could not load the latest prize counts ("+e.message+"). Try again later.";
+});
+</script></body></html>
